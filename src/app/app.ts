@@ -52,8 +52,18 @@ export class App implements OnInit, OnDestroy {
   protected readonly hasSuggestions = computed(
     () => this.suggestions().length > 0 && !this.isRevealing(),
   );
-  protected readonly guesses = signal<GuessResult[]>([]);
-  protected readonly attempts = signal(0);
+  protected readonly guessesPerMode = signal<Record<GameMode, GuessResult[]>>({
+    classic: [],
+    shadow: [],
+    evolution: [],
+    zoom: [],
+  });
+  protected readonly attemptsPerMode = signal<Record<GameMode, number>>({
+    classic: 0,
+    shadow: 0,
+    evolution: 0,
+    zoom: 0,
+  });
   protected readonly shadowReveal = signal(0);
   protected readonly zoomLevel = signal(2);
   protected readonly heatLevel = signal<string>('froid');
@@ -68,7 +78,7 @@ export class App implements OnInit, OnDestroy {
 
   protected readonly closeness = computed(() => {
     const target = this.target();
-    const lastGuess = this.guesses()[0]?.pokemon;
+    const lastGuess = this.guessesPerMode()[this.mode()][0]?.pokemon;
     if (!target || !lastGuess) return 0;
     const dist = Math.abs(target.id - lastGuess.id);
     return Math.max(0, Math.round((1 - dist / 1025) * 100));
@@ -251,16 +261,28 @@ export class App implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.mode() === 'classic') {
+    const mode = this.mode();
+    if (mode === 'classic') {
       const guess = this.submitClassicGuess(pokemon, currentTarget);
       if (guess) {
+        this.guessesPerMode.update((all) => ({
+          ...all,
+          [mode]: [guess, ...all[mode]],
+        }));
+        this.attemptsPerMode.update((all) => ({
+          ...all,
+          [mode]: all[mode] + 1,
+        }));
         this.finishAttempt(guess.pokemon.id === currentTarget.id);
       }
     } else {
-      this.attempts.update((attempts) => attempts + 1);
+      this.attemptsPerMode.update((all) => ({
+        ...all,
+        [mode]: all[mode] + 1,
+      }));
 
-      const dist = this.mode() === 'evolution' ? Math.abs(pokemon.id - currentTarget.id) : 0;
-      const closeness = this.mode() === 'evolution' ? Math.max(0, Math.round((1 - dist / 1025) * 100)) : undefined;
+      const dist = mode === 'evolution' ? Math.abs(pokemon.id - currentTarget.id) : 0;
+      const closeness = mode === 'evolution' ? Math.max(0, Math.round((1 - dist / 1025) * 100)) : undefined;
 
       const result: GuessResult = {
         pokemon,
@@ -274,15 +296,18 @@ export class App implements OnInit, OnDestroy {
         weightDirection: 'equal',
         closeness: closeness,
       };
-      this.guesses.update((guesses) => [result, ...guesses]);
+      this.guessesPerMode.update((all) => ({
+        ...all,
+        [mode]: [result, ...all[mode]],
+      }));
 
-      if (this.mode() === 'shadow') {
+      if (mode === 'shadow') {
         this.shadowReveal.update((reveal) => Math.min(75, reveal + 18));
       }
-      if (this.mode() === 'zoom') {
+      if (mode === 'zoom') {
         this.zoomLevel.update((zoom) => Math.min(100, zoom + 13));
       }
-      if (this.mode() === 'evolution') {
+      if (mode === 'evolution') {
         if (dist === 0) {
           this.heatLevel.set('brûlant');
         } else if (dist < 20) {
@@ -302,7 +327,8 @@ export class App implements OnInit, OnDestroy {
   }
 
   private submitClassicGuess(pokemon: Pokemon, target: Pokemon): GuessResult | null {
-    if (this.guesses().some((guess) => guess.pokemon.id === pokemon.id)) {
+    const mode = this.mode();
+    if (this.guessesPerMode()[mode].some((guess) => guess.pokemon.id === pokemon.id)) {
       this.notice.set(this.text('duplicate'));
       return null;
     }
@@ -327,7 +353,6 @@ export class App implements OnInit, OnDestroy {
     };
 
     this.latestGuessId.set(pokemon.id);
-    this.guesses.update((guesses) => [result, ...guesses]);
     return result;
   }
 
@@ -365,8 +390,8 @@ export class App implements OnInit, OnDestroy {
 
   protected shareResult(): void {
     const win = this.showWinModal();
-    const attempts = this.attempts();
     const mode = this.mode();
+    const attempts = this.attemptsPerMode()[mode];
     const url = 'https://poke-guess.vercel.app/';
 
     const message = this.locale() === 'fr'
@@ -395,8 +420,18 @@ export class App implements OnInit, OnDestroy {
   protected reset(): void {
     this.cancelReveal();
     this.showWinModal.set(false);
-    this.guesses.set([]);
-    this.attempts.set(0);
+    this.guessesPerMode.set({
+      classic: [],
+      shadow: [],
+      evolution: [],
+      zoom: [],
+    });
+    this.attemptsPerMode.set({
+      classic: 0,
+      shadow: 0,
+      evolution: 0,
+      zoom: 0,
+    });
     this.shadowReveal.set(0);
     this.zoomLevel.set(34);
     this.heatLevel.set('froid');

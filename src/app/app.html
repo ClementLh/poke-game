@@ -80,7 +80,7 @@
         }
         @if (isRevealing()) { <div class="reveal-loader"><span class="loader-dot"></span><span>{{ text('validated') }}</span></div> }
         @if (notice()) { <div class="notice">{{ notice() }}</div> }
-        @if (guesses().length) {
+        @if (guessesPerMode()[mode()].length) {
           <div class="guess-table">
             <div class="table-head">
               <span class="pokemon-cell">POKÉMON</span>
@@ -90,7 +90,7 @@
                 <span>PROXIMITÉ</span>
               }
             </div>
-            @for (guess of guesses(); track guess.pokemon.id) {
+            @for (guess of guessesPerMode()[mode()]; track guess.pokemon.id) {
               <div class="guess-row" [class.new-guess]="guess.pokemon.id === latestGuessId()">
                 <span class="pokemon-cell" [class.good-cell]="guess.nameMatch">
                   <img [src]="imageFor(guess.pokemon)" alt="">
@@ -104,7 +104,9 @@
                   <span [class.good]="guess.weightMatch">{{ guess.pokemon.poids }} kg {{ guess.weightDirection === 'up' ? '↑' : guess.weightDirection === 'down' ? '↓' : '✓' }}</span>
                 } @else if (mode() === 'evolution') {
                   <div class="proximity-gauge">
-                    <div class="gauge-bar" [style.width.%]="guess.closeness ?? 0"></div>
+                    <div class="gauge-bg">
+                      <div class="gauge-fill" [style.width.%]="guess.closeness ?? 0"></div>
+                    </div>
                     <span class="gauge-text">{{ guess.closeness ?? 0 }}%</span>
                   </div>
                 }
