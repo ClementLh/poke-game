@@ -6,6 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
+    "data:generate": "node --use-system-ca tools/generate-pokemon-json.mjs",
     "test": "ng test",
     "serve:ssr:poke-game": "node dist/poke-game/server/server.mjs"
   },
