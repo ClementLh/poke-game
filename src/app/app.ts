@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { inject as vercelInject } from '@vercel/analytics';
 import { FormsModule } from '@angular/forms';
 import { PokemonService } from './services/pokemon.service';
 import {
@@ -139,6 +140,7 @@ export class App implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
+    vercelInject();
     this.scheduleMidnightRefresh();
     this.pokemonService.getAll().subscribe({
       next: (pokemon) => {
@@ -392,7 +394,7 @@ export class App implements OnInit, OnDestroy {
     const win = this.showWinModal();
     const mode = this.mode();
     const attempts = this.attemptsPerMode()[mode];
-    const url = 'https://poke-guess.vercel.app/';
+    const url = 'https://poke-guess-it.vercel.app/';
 
     const message = this.locale() === 'fr'
       ? `PokéGuess ⚡\n${win ? '✅ Trouvé !' : '❌ Échec'} en ${attempts} essais\nMode: ${this.modeLabel(mode)}\n${url}`
