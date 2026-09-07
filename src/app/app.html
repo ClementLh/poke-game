@@ -16,7 +16,8 @@
     </div>
     <section class="hero">
       <div class="eyebrow"><span></span>{{ text('daily') }}<span></span></div>
-      <h1>{{ localeService.locale() === 'fr' ? 'Devine-les' : 'Guess them' }} <em>{{ localeService.locale() === 'fr' ? 'tous.' : 'all.' }}</em></h1>
+      <h1 class="sr-only">{{ localeService.locale() === 'fr' ? 'PokéGuess : Devine le Pokémon du jour !' : 'PokéGuess: Guess the Pokémon of the day!' }}</h1>
+      <h2 class="hero-title">{{ localeService.locale() === 'fr' ? 'Devine-les' : 'Guess them' }} <em>{{ localeService.locale() === 'fr' ? 'tous.' : 'all.' }}</em></h2>
       <p>{{ text('subtitle') }}</p>
     </section>
     <nav class="game-tabs" aria-label="Modes de jeu">
@@ -42,9 +43,9 @@
         } @else if (mode() === 'classic') {
           <div class="classic-intro"><span class="poke-orb">⚡</span><span>{{ text('hint') }}</span></div>
         } @else if (mode() === 'shadow') {
-          <div class="visual-stage"><img [src]="targetImage()" alt="Pokémon mystère" [style.filter]="'brightness(' + (shadowReveal() / 100) + ')'"></div>
+          <div class="visual-stage"><img [src]="targetImage()" [alt]="localeService.locale() === 'fr' ? 'Pokémon mystère de PokéGuess' : 'Mystery Pokémon from Pokeguess'" [style.filter]="'brightness(' + (shadowReveal() / 100) + ')'"></div>
         } @else if (mode() === 'zoom') {
-          <div class="visual-stage"><img [src]="targetImage()" alt="Pokémon mystère" [style.transform]="'scale(' + (120 - zoomLevel()) / 28 + ')'"></div>
+          <div class="visual-stage"><img [src]="targetImage()" [alt]="localeService.locale() === 'fr' ? 'Pokémon mystère de PokéGuess' : 'Mystery Pokémon from Pokeguess'" [style.transform]="'scale(' + (120 - zoomLevel()) / 28 + ')'"></div>
         } @else {
           <div class="heat-panel">
             <span class="heat-icon">♨</span>
