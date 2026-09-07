@@ -4,19 +4,19 @@
       <span class="brand-ball"><i></i></span><span>POKÉ<span>GUESS</span></span>
     </a>
     <div class="top-actions">
-      <span class="streak">🔥 <strong>4</strong> <small>{{ locale() === 'fr' ? 'jours de série' : 'day streak' }}</small></span>
-      <button class="lang-button" type="button" (click)="toggleLocale()">{{ locale() === 'fr' ? '🇫🇷 EN' : '🇬🇧 FR' }}</button>
+      <span class="streak">🔥 <strong>4</strong> <small>{{ localeService.locale() === 'fr' ? 'jours de série' : 'day streak' }}</small></span>
+      <button class="lang-button" type="button" (click)="toggleLocale()">{{ localeService.locale() === 'fr' ? '🇫🇷 EN' : '🇬🇧 FR' }}</button>
       <button class="help-button" type="button" aria-label="Help">?</button>
     </div>
   </header>
   <main>
     <div class="ad-banner" aria-label="Publicité">
-      <span>{{ locale() === 'fr' ? 'PUBLICITÉ' : 'ADVERTISEMENT' }}</span>
+      <span>{{ localeService.locale() === 'fr' ? 'PUBLICITÉ' : 'ADVERTISEMENT' }}</span>
       <ins class="adsbygoogle ad-unit ad-leaderboard" data-ad-client="ca-pub-3311305775969793" data-ad-slot="1234567890" data-ad-format="auto" data-full-width-responsive="true"></ins>
     </div>
     <section class="hero">
       <div class="eyebrow"><span></span>{{ text('daily') }}<span></span></div>
-      <h1>{{ locale() === 'fr' ? 'Devine-les' : 'Guess them' }} <em>{{ locale() === 'fr' ? 'tous.' : 'all.' }}</em></h1>
+      <h1>{{ localeService.locale() === 'fr' ? 'Devine-les' : 'Guess them' }} <em>{{ localeService.locale() === 'fr' ? 'tous.' : 'all.' }}</em></h1>
       <p>{{ text('subtitle') }}</p>
     </section>
     <nav class="game-tabs" aria-label="Modes de jeu">
@@ -26,8 +26,8 @@
     </nav>
     <div class="layout">
       <aside class="yesterday-card">
-        <span class="mode-kicker">{{ locale() === 'fr' ? 'HIER' : 'YESTERDAY' }}</span>
-        <strong>{{ locale() === 'fr' ? 'Le Pokémon à deviner' : 'Yesterday’s Pokémon' }}</strong>
+        <span class="mode-kicker">{{ localeService.locale() === 'fr' ? 'HIER' : 'YESTERDAY' }}</span>
+        <strong>{{ localeService.locale() === 'fr' ? 'Le Pokémon à deviner' : 'Yesterday’s Pokémon' }}</strong>
         @if (yesterdayTarget(); as pokemon) {
           <img [src]="imageFor(pokemon)" [alt]="nameOf(pokemon)">
           <span class="yesterday-name">{{ nameOf(pokemon) }}</span>
@@ -38,7 +38,7 @@
       <section class="game-card">
         <div class="card-head"><div><span class="mode-kicker">MODE {{ mode() }}</span><h2>{{ currentTitle() }}</h2></div></div>
         @if (loading()) {
-          <div class="loading">{{ locale() === 'fr' ? 'Chargement du Pokédex…' : 'Loading the Pokédex…' }}</div>
+          <div class="loading">{{ localeService.locale() === 'fr' ? 'Chargement du Pokédex…' : 'Loading the Pokédex…' }}</div>
         } @else if (mode() === 'classic') {
           <div class="classic-intro"><span class="poke-orb">⚡</span><span>{{ text('hint') }}</span></div>
         } @else if (mode() === 'shadow') {
@@ -49,8 +49,8 @@
           <div class="heat-panel">
             <span class="heat-icon">♨</span>
             <div class="heat-info">
-              <strong>{{ locale() === 'fr' ? 'Température : ' : 'Temperature: ' }} {{ heatLevel() }}</strong>
-              <small>{{ closeness() }}% de proximité</small>
+              <strong>{{ localeService.locale() === 'fr' ? 'Température : ' : 'Temperature: ' }} {{ heatLevel() }}</strong>
+              <small>{{ gameService.closeness() }}% de proximité</small>
             </div>
           </div>
         }
@@ -114,30 +114,30 @@
             }
           </div>
         }
-        <div class="card-footer"><span>⟳ {{ locale() === 'fr' ? 'Le défi se renouvelle chaque jour' : 'The challenge renews every day' }}</span><button type="button" (click)="reset()">{{ text('restart') }}</button></div>
+        <div class="card-footer"><span>⟳ {{ localeService.locale() === 'fr' ? 'Le défi se renouvelle chaque jour' : 'The challenge renews every day' }}</span><button type="button" (click)="reset()">{{ text('restart') }}</button></div>
       </section>
       <aside class="ad-card">
-        <span>{{ locale() === 'fr' ? 'PUBLICITÉ' : 'ADVERTISEMENT' }}</span>
+        <span>{{ localeService.locale() === 'fr' ? 'PUBLICITÉ' : 'ADVERTISEMENT' }}</span>
         <ins class="adsbygoogle ad-unit ad-rectangle" data-ad-client="ca-pub-3311305775969793" data-ad-slot="2345678901" data-ad-format="rectangle"></ins>
       </aside>
     </div>
     <div class="ad-banner bottom-ad" aria-label="Publicité">
-      <span>{{ locale() === 'fr' ? 'PUBLICITÉ' : 'ADVERTISEMENT' }}</span>
+      <span>{{ localeService.locale() === 'fr' ? 'PUBLICITÉ' : 'ADVERTISEMENT' }}</span>
       <ins class="adsbygoogle ad-unit ad-leaderboard" data-ad-client="ca-pub-3311305775969793" data-ad-slot="3456789012" data-ad-format="auto" data-full-width-responsive="true"></ins>
     </div>
   </main>
-  <footer>POKÉGUESS · <a href="/terms.html" target="_blank">{{ locale() === 'fr' ? 'Mentions légales' : 'Legal notice' }}</a> · <a href="/privacy.html" target="_blank">{{ locale() === 'fr' ? 'Confidentialité' : 'Privacy' }}</a></footer>
+  <footer>POKÉGUESS · <a href="/terms.html" target="_blank">{{ localeService.locale() === 'fr' ? 'Mentions légales' : 'Legal notice' }}</a> · <a href="/privacy.html" target="_blank">{{ localeService.locale() === 'fr' ? 'Confidentialité' : 'Privacy' }}</a></footer>
   @if (showWinModal()) {
     <div class="modal-backdrop" role="presentation">
       <section class="win-modal" role="dialog" aria-modal="true" aria-labelledby="win-title">
         <div class="confetti" aria-hidden="true">@for (piece of [1,2,3,4,5,6,7,8,9,10,11,12]; track piece) { <i></i> }</div>
         <button class="modal-close" type="button" (click)="closeWinModal()" aria-label="Close">×</button>
         <div class="win-badge">✦</div>
-        <span class="modal-kicker">{{ locale() === 'fr' ? 'DÉFI RÉUSSI' : 'CHALLENGE COMPLETE' }}</span>
+        <span class="modal-kicker">{{ localeService.locale() === 'fr' ? 'DÉFI RÉUSSI' : 'CHALLENGE COMPLETE' }}</span>
         <h2 id="win-title">{{ text('found') }}</h2>
         @if (target(); as pokemon) { <img [src]="targetImage()" [alt]="nameOf(pokemon)"><strong>{{ nameOf(pokemon) }}</strong> }
-        <p>{{ locale() === 'fr' ? 'Partage ton résultat avec tes amis !' : 'Share your result with your friends!' }}</p>
-        <button class="share-button" type="button" (click)="shareResult()">{{ locale() === 'fr' ? 'PARTAGER LE RÉSULTAT' : 'SHARE RESULT' }} ↗</button>
+        <p>{{ localeService.locale() === 'fr' ? 'Partage ton résultat avec tes amis !' : 'Share your result with your friends!' }}</p>
+        <button class="share-button" type="button" (click)="shareResult()">{{ localeService.locale() === 'fr' ? 'PARTAGER LE RÉSULTAT' : 'SHARE RESULT' }} ↗</button>
       </section>
     </div>
   }

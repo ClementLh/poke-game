@@ -1,16 +1,19 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, shareReplay } from 'rxjs';
 import { Pokemon } from '../models/pokemon.model';
 
 @Injectable({ providedIn: 'root' })
 export class PokemonService {
   private readonly http = inject(HttpClient);
-  private readonly allPokemon$ = this.http
-    .get<Pokemon[]>('/data/pokemon.json')
-    .pipe(shareReplay({ bufferSize: 1, refCount: true }));
+  readonly allPokemon = signal<Pokemon[]>([]);
 
-  getAll(): Observable<Pokemon[]> {
-    return this.allPokemon$;
+  loadAll(): void {
+    this.http.get<Pokemon[]>('/data/pokemon.json').subscribe((data) => {
+      this.allPokemon.set(data);
+    });
+  }
+
+  getAll(): void {
+    this.loadAll();
   }
 }
